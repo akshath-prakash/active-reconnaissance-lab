@@ -1,106 +1,188 @@
-Active Reconnaissance
-Lab Writeup
- Performing Active Reconnaissance
-Platform	NDG NETLAB+ (professional virtual lab environment)
-Date	July 4, 2026
-Aligns to	CompTIA Security+ SY0-601 objectives 1.7, 1.8, 4.1
+# Active Reconnaissance Lab
 
-Summary: I performed active reconnaissance against a multi-machine enterprise network using PowerShell Active Directory enumeration on Windows and Nmap network scanning on Kali Linux.
+> Active Directory enumeration and enterprise network reconnaissance performed in a controlled **NDG NETLAB+** environment using **PowerShell** and **Nmap**.
+
+![Platform](https://img.shields.io/badge/Platform-NDG%20NETLAB+-blue)
+![OS](https://img.shields.io/badge/Environment-Windows%20Server%20%7C%20Kali%20Linux-success)
+![Tools](https://img.shields.io/badge/Tools-PowerShell%20%7C%20Nmap-orange)
+![Focus](https://img.shields.io/badge/Focus-Active%20Reconnaissance-red)
+
+---
+
+# Overview
+
+This project demonstrates active reconnaissance techniques against a simulated network. Using **PowerShell** and **Nmap**, I enumerated Active Directory objects, identified privileged accounts, discovered live hosts, enumerated exposed services, and analyzed the organization's attack surface.
+
+The lab was completed within **NDG NETLAB+**.
+
+> **Note:** All activities were performed in an authorized educational lab environment.
+
+---
+
+# Objectives
+
+- Enumerate Active Directory users and groups
+- Identify privileged accounts
+- Gather domain and forest information
+- Discover live hosts across multiple network segments
+- Enumerate open ports and running services
+- Perform operating system fingerprinting
+- Analyze security risks based on reconnaissance findings
+
+---
+
+# Technologies & Tools
+
+- Windows Server
+- Active Directory
+- PowerShell
+- Kali Linux
+- Nmap
+- Ubuntu Server
+- pfSense Firewall
+- Security Onion IDS
+- NDG NETLAB+
+
+---
+
+# Lab Environment
+
+| Machine | IP Address | Role |
+|----------|------------|------|
+| Kali Linux | 203.0.113.2 | Attack Workstation |
+| UbuntuSRV | 172.16.1.10 | Ubuntu Mail & Web Server |
+| pfSense | 172.16.1.1 | Firewall / Router |
+| WinOS | 192.168.0.50 | Active Directory Domain Controller |
+| Security Onion | 192.168.0.6 | Intrusion Detection System |
+
+---
+
+# Active Directory Enumeration
+
+Using PowerShell, I gathered information about the Active Directory environment and identified privileged users, domain configuration, and group memberships.
+
+### Activities Performed
+
+- Enumerated domain users
+- Identified Domain Administrator accounts
+- Retrieved domain information
+- Enumerated forest structure
+- Profiled user accounts
+- Enumerated group memberships
+
+### Key Findings
+
+- Discovered **5 domain user accounts**
+- Identified **2 Domain Administrator accounts**
+- Retrieved the Domain SID
+- Identified the Primary Domain Controller
+- Confirmed **lab-user** belonged to:
+  - Domain Admins
+  - Server Operators
+  - Remote Desktop Users
+
+---
+
+## Active Directory Enumeration
+
+### PowerShell Environment
+
+![PowerShell](images/01-powershell.png)
+
+---
+
+### Domain Enumeration
+
+![Domain Enumeration](images/02-domain-enumeration.png)
+
+---
+
+### Forest Enumeration
+
+![Forest Enumeration](images/03-forest-enumeration.png)
+
+---
+
+# Network Reconnaissance
+
+Using **Nmap** from Kali Linux, I performed host discovery, service enumeration, and operating system fingerprinting against the enterprise network.
+
+### Reconnaissance Activities
+
+- Host discovery
+- Ping sweeps
+- TCP port scanning
+- Service version detection
+- Operating system fingerprinting
+- Interface enumeration
+
+---
+
+## Operating System Detection
+
+![OS Detection](images/04-nmap-os-detection.png)
+
+---
+
+## Service Version Detection
+
+![Service Enumeration](images/05-nmap-service-enumeration.png)
+
+---
+
+# Key Findings
+
+| Host | Observation |
+|------|-------------|
+| UbuntuSRV | Multiple web and mail services exposed (SSH, SMTP, HTTP, POP3, IMAP, HTTPS) |
+| pfSense | Web management interface detected |
+| Security Onion | Scan traffic filtered by IDS/firewall |
+| Internal Firewall | Successfully blocked reconnaissance traffic |
+
+---
+
+# Security Assessment
+
+The most significant finding was that the **lab-user** account belonged to both the **Domain Admins** and **Remote Desktop Users** groups.
+
+If this account were compromised, an attacker could potentially:
+
+- Gain full administrative control of Active Directory
+- Remotely access servers through RDP
+- Move laterally throughout the enterprise network
+- Maintain privileged persistence
+
+During a professional penetration test, this configuration would typically be classified as a **Critical** finding.
+
+---
+
+# Skills Demonstrated
+
+- Active Directory Enumeration
+- Windows Administration
+- PowerShell
+- Network Reconnaissance
+- Host Discovery
+- Network Enumeration
+- Service Enumeration
+- Operating System Fingerprinting
+- Nmap
+- Security Analysis
+- Attack Surface Assessment
+
+---
+
+# What I Learned
+
+Through this lab, I gained hands-on experience performing reconnaissance against a Windows enterprise environment. I learned how Active Directory can be enumerated to identify users, groups, and privileged accounts, and how Nmap can be used to discover hosts, fingerprint operating systems, and enumerate exposed services. I also observed how defensive technologies such as firewalls and intrusion detection systems can limit reconnaissance activities and reduce an organization's attack surface.
+
+---
 
 
-1. Environment & Network Topology
+## Project Summary
 
-The lab used a multi-machine NETLAB+ environment with three network segments.
+This project demonstrates practical experience with enterprise reconnaissance techniques commonly used during the information gathering phase of penetration testing and security assessments. By combining PowerShell-based Active Directory enumeration with Linux-based network reconnaissance, I developed a stronger understanding of how attackers identify valuable targets and how organizations can reduce exposure through proper privilege management and network security controls.
 
-Machine	IP Address	Role	Network
-Kali Linux	203.0.113.2	Attack machine	External (203.0.113.0/29)
-UbuntuSRV	172.16.1.10	Ubuntu mail/web server	DMZ (172.16.1.0/28)
-pfSense	172.16.1.1	Firewall / router	All segments
-WinOS	192.168.0.50	Windows AD server	Internal (192.168.0.0/24)
-SecOnion	192.168.0.6	Security Onion IDS	Internal (192.168.0.0/24)
+---
 
-
-2. Windows Active Directory Enumeration
-
-Used PowerShell on the Windows Server to enumerate Active Directory. This helped me identify domain users, admin accounts, group memberships, and domain structure.
-
-Step 1 — Enumerate domain users
-Get-ADGroupMember -Credential $cred -server WinOS "Domain Users" | select samaccountname
-Result: Discovered 5 domain accounts — Administrator, krbtgt, lab-user, lab2-user, lab-user-id.
-
-Step 2 — Identify Domain Admin members
-Get-ADGroupMember -Credential $cred -server WinOS "Domain Admins" | select samaccountname
-Result: Two Domain Admins found — Administrator and lab-user. 
-Step 3 — Enumerate the domain
-Get-ADDomain
-Key findings from output:
-•	Domain name: netlab.local
-•	Domain SID: S-1-5-21-1222461175-3389185341-2936950729
-•	Domain Controller: WinOS.netlab.local
-•	Domain Mode: Windows2016Domain
-•	PDC Emulator: WinOS.netlab.local
-
-Step 4 — Profile specific user accounts
-Get-ADUser -filter 'samaccountname -eq "lab2-user"'
-Result: Confirmed lab2-user is enabled. Full name is John Deere, UPN is lab2-user@netlab.local.
-
-Step 5 — Check group memberships
-Get-ADPrincipalGroupMembership lab-user
-Result: lab-user belongs to Domain Users, Remote Desktop Users, Domain Admins, and Server Operators.
-Step 6 — Enumerate forest and domain structure
-[System.DirectoryServices.ActiveDirectory.Forest]::GetCurrentForest()
-[System.DirectoryServices.ActiveDirectory.Domain]::GetCurrentDomain()
-Result: Forest name is netlab.local. Single-domain forest with WinOS.netlab.local as the sole domain controller. Schema and naming role owners both point to WinOS.netlab.local.
-
-3. Linux Network Scanning with Nmap
-
-Using Nmap from Kali Linux to scan the DMZ and internal networks, discover live hosts, enumerate open ports and services, and attempt OS fingerprinting.
-
-Scan 1 — Ping sweep to discover live hosts
-nmap -sP 172.16.1.*
-Result: Two live hosts discovered — 172.16.1.1 (DMZ gateway/pfSense) and 172.16.1.10 (UbuntuSRV/netlab.local).
-Scan 2 — Ping sweep with MAC spoofing
-nmap -v -sP --spoof-mac 0 172.16.1.*
-Result: Same two hosts confirmed. 
-Scan 3 — IP protocol scan and port enumeration
-sudo nmap -PO 172.16.1.10
-Discovered 9 open ports on UbuntuSRV:
-Scan 4 — TCP scan against SecOnion (IDS)
-nmap -sT 192.168.0.6
-nmap -PN 192.168.0.6
-Scan 5 — OS fingerprinting against pfSense
-sudo nmap -O 192.168.0.1
-nmap -PN 192.168.0.1
-Scan 6 — OS detection against UbuntuSRV
-sudo nmap -O 172.16.1.10
-sudo nmap -O --osscan-guess 172.16.1.10
-
-
-Scan 7 — Port 80 scan across both networks
-nmap -p 80 192.168.0.0/24 172.16.1.0/28
-Scan 8 — Interface and routing table enumeration
-nmap --iflist
-Scan 9 — Service version detection
-nmap -sV 172.16.1.10
-
-
-4. Key Findings
-
-Active Directory enumeration summary
-Finding	Detail	Risk Level
-Domain Admin accounts	Administrator, lab-user	High
-Enabled standard users	lab2-user (John Deere) — enabled, SID retrieved	Medium
-Domain Controller	WinOS.netlab.local	Informational
-Domain SID	S-1-5-21-1222461175-3389185341-2936950729	Informational
-lab-user group memberships	Domain Admins, Server Operators, Remote Desktop Users	High
-
-Network scan summary
-Host	Open Ports	Notable Finding
-172.16.1.10 (UbuntuSRV)	9	Full mail server stack exposed — Postfix + Dovecot + nginx
-172.16.1.1 (pfSense DMZ)	Port 80 open	Web management interface potentially accessible
-192.168.0.6 (SecOnion)	All filtered	Actively blocking scans — IDS/firewall in place
-192.168.0.1 (pfSense)	All filtered	Firewall blocking all internal scan traffic
-
-Most significant finding
-The combination of a Domain Admin account (lab-user) that also has Remote Desktop Users membership means an attacker who compromised that account could both control Active Directory and RDP directly into servers. In a real assessment this would be flagged as a critical finding.
-
+*Completed in a controlled NDG NETLAB+ educational environment for cybersecurity training and skill development.*
