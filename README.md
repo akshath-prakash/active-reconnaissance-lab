@@ -98,8 +98,7 @@ Using PowerShell, I gathered information about the Active Directory environment 
 
 ### Forest Enumeration
 
-![Forest Enumeration](images/03-forest-enumeration.png)
-
+![Forest Enumeration](03-forest-enumeration.png)
 ---
 
 # Network Reconnaissance
@@ -119,13 +118,13 @@ Using **Nmap** from Kali Linux, I performed host discovery, service enumeration,
 
 ## Operating System Detection
 
-![OS Detection](images/04-nmap-os-detection.png)
+![OS Detection](04-nmap-os-detection.png)
 
 ---
 
 ## Service Version Detection
 
-![Service Enumeration](images/05-nmap-service-enumeration.png)
+![Service Enumeration](05-nmap-service-enumeration.png)
 
 ---
 
