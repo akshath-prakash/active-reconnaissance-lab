@@ -87,14 +87,13 @@ Using PowerShell, I gathered information about the Active Directory environment 
 
 ### PowerShell Environment
 
-![PowerShell](images/01-powershell.png)
+![PowerShell](01-powershell.png)
 
 ---
 
 ### Domain Enumeration
 
-![Domain Enumeration](images/02-domain-enumeration.png)
-
+![Domain Enumeration](02-domain-enumeration.png)
 ---
 
 ### Forest Enumeration
